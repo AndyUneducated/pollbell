@@ -1,0 +1,41 @@
+{
+  "name": "Lower Antelope Canyon, Christmas",
+  "language": "en",
+  "dates": [
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26"
+  ],
+  "interval_minutes": 5,
+  "slow_interval_minutes": 10,
+  "watches": [
+    {
+      "id": "dixies",
+      "name": "Dixie's",
+      "probe": "fareharbor",
+      "params": {
+        "company": "lowerantelopecanyon",
+        "item": 758355
+      }
+    },
+    {
+      "id": "kens",
+      "name": "Ken's General Tour",
+      "probe": "nativeamericantours",
+      "params": {
+        "operator": "kens",
+        "package": 1
+      }
+    },
+    {
+      "id": "kens-deluxe",
+      "name": "Ken's Deluxe Tour",
+      "probe": "nativeamericantours",
+      "notify": false,
+      "params": {
+        "operator": "kens",
+        "package": 2
+      }
+    }
+  ]
+}

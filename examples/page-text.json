@@ -1,0 +1,20 @@
+{
+  "name": "Text on a page goes away",
+  "interval_minutes": 10,
+  "notify": {
+    "siren_seconds": 120
+  },
+  "watches": [
+    {
+      "id": "page",
+      "name": "\"Sold out\" disappears",
+      "probe": "http",
+      "params": {
+        "url": "https://example.com/",
+        "regex": "Sold out",
+        "invert": true,
+        "require": "Example Domain"
+      }
+    }
+  ]
+}

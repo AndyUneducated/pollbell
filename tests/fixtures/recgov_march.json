@@ -1,0 +1,43 @@
+{
+ "campsites": {
+  "332": {
+   "site": "E002",
+   "loop": "Zion Group Sites",
+   "availabilities": {
+    "2027-03-01T00:00:00Z": "Available",
+    "2027-03-02T00:00:00Z": "Available",
+    "2027-03-03T00:00:00Z": "Available",
+    "2027-03-04T00:00:00Z": "Available",
+    "2027-03-05T00:00:00Z": "Reserved",
+    "2027-03-06T00:00:00Z": "Reserved",
+    "2027-03-07T00:00:00Z": "Reserved"
+   }
+  },
+  "333": {
+   "site": "E001",
+   "loop": "Zion Group Sites",
+   "availabilities": {
+    "2027-03-01T00:00:00Z": "Available",
+    "2027-03-02T00:00:00Z": "Available",
+    "2027-03-03T00:00:00Z": "Available",
+    "2027-03-04T00:00:00Z": "Available",
+    "2027-03-05T00:00:00Z": "Available",
+    "2027-03-06T00:00:00Z": "Reserved",
+    "2027-03-07T00:00:00Z": "Reserved"
+   }
+  },
+  "334": {
+   "site": "E004",
+   "loop": "Zion Group Sites",
+   "availabilities": {
+    "2027-03-01T00:00:00Z": "Available",
+    "2027-03-02T00:00:00Z": "Available",
+    "2027-03-03T00:00:00Z": "Available",
+    "2027-03-04T00:00:00Z": "Available",
+    "2027-03-05T00:00:00Z": "Reserved",
+    "2027-03-06T00:00:00Z": "Reserved",
+    "2027-03-07T00:00:00Z": "Available"
+   }
+  }
+ }
+}

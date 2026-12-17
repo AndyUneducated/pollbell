@@ -1,0 +1,18 @@
+{
+  "name": "Zion Watchman Campground, 2 nights",
+  "dates": [
+    "2027-03-12..2027-03-14"
+  ],
+  "interval_minutes": 5,
+  "watches": [
+    {
+      "id": "watchman",
+      "name": "Watchman Campground",
+      "probe": "recgov",
+      "params": {
+        "campground": 232445,
+        "nights": 2
+      }
+    }
+  ]
+}

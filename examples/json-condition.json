@@ -1,0 +1,20 @@
+{
+  "name": "A number crosses a threshold",
+  "interval_minutes": 15,
+  "watches": [
+    {
+      "id": "stars",
+      "name": "CPython stars above 50k",
+      "probe": "http",
+      "params": {
+        "url": "https://api.github.com/repos/python/cpython",
+        "json": "stargazers_count",
+        "above": 50000,
+        "headers": {
+          "Accept": "application/vnd.github+json"
+        },
+        "link": "https://github.com/python/cpython"
+      }
+    }
+  ]
+}

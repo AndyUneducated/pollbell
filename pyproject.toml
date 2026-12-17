@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pollbell"
+dynamic = ["version"]
+description = "Poll anything over HTTP and get a loud alarm, phone push or webhook when the result shows what you are waiting for."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "AndyUneducated"}]
+dependencies = []
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+]
+
+[project.urls]
+Homepage = "https://github.com/AndyUneducated/pollbell"
+
+[project.scripts]
+pollbell = "pollbell.__main__:main"
+
+[tool.setuptools]
+packages = ["pollbell", "pollbell.probes"]
+
+[tool.setuptools.package-data]
+pollbell = ["web/*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "pollbell.__version__"}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pollbell</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f4f1;--card:#fff;--text:#26211d;--dim:#766d65;--line:#e3ddd6;--accent:#a8481f;--ok:#157a3c;--chg:#8a5a00;--err:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1816;--card:#262220;--text:#f0ebe6;--dim:#a89e95;--line:#3b3531;--accent:#e58a5c;--ok:#5cc982;--chg:#e7b04b;--err:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,"Segoe UI","PingFang SC",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:26px 0 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top{display:flex;gap:8px;align-items:center}
+.dim{color:var(--dim);font-size:13px}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}button:disabled{opacity:.55;cursor:default}
+button.lang{padding:6px 10px;font-size:13px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.row{padding:12px 14px;display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.row+.row{border-top:1px solid var(--line)}
+.row>div{flex:1;min-width:0}.target{display:grid;grid-template-columns:96px 1fr auto;gap:8px}.target span{overflow-wrap:anywhere}
+.row a{color:var(--accent)}.row label{white-space:nowrap;font-size:13px}
+.hit,.ok{color:var(--ok);font-weight:600}.changed{color:var(--chg);font-weight:600}.error{color:var(--err)}
+#ring{display:none;margin-top:16px;padding:14px;border-radius:10px;background:var(--err);color:var(--bg);justify-content:space-between;align-items:center;font-weight:600}
+#ring.on{display:flex}
+#logs{height:280px;overflow:auto;padding:10px 14px;font-size:13px}#logs div{display:flex;gap:12px}#logs time{color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+#logs span{overflow-wrap:anywhere}
+code{user-select:all;font-size:14px;word-break:break-all}.pad{padding:12px 14px}.pad p{margin:0 0 8px}
+</style></head><body><main>
+<header><div><h1 id="title">pollbell</h1><div id="status" role="status"></div></div>
+<div class="top"><button class="lang" id="lang" aria-label="Language / 语言">中文</button><button class="main" id="check"></button></div></header>
+<div id="ring" role="alert"><span data-t="ringing"></span><button id="stop" data-t="stop_alarm"></button></div>
+<h2 data-t="watches"></h2><div class="box" id="watches"></div>
+<h2 data-t="log"></h2><div class="box" id="logs"></div>
+<h2 data-t="notifications"></h2><div class="box pad">
+<p id="push"></p><p><code id="topic"></code></p><p class="dim" id="channels"></p>
+<button id="test-notify" data-t="test_notify"></button> <button id="test-alarm" data-t="test_alarm"></button>
+<p class="dim" style="margin:8px 0 0" id="warn"></p></div>
+</main><script>
+const $=id=>document.getElementById(id);
+let T=null,lang=localStorage.getItem('pollbell-lang')||'en',st=null,online=false,lastLog='',lastW='';
+const t=(k,a={})=>(T[lang][k]??k).replace(/\{(\w+)\}/g,(m,n)=>a[n]??m);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const clock=s=>new Date(s*1000).toLocaleTimeString(lang==='zh'?'zh-CN':'en-US',{hour12:false});
+const items=xs=>(xs||[]).map(([l,d])=>d==null?l:typeof d==='number'?t('item_left',{label:l,n:d}):t('item_note',{label:l,note:d})).join(t('list_sep'));
+const statusText=(s,xs,total)=>t(s==='quiet'&&total?'status_quiet_total':'status_'+s,{items:items(xs),total});
+const safeUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:null}catch(e){return null}};
+function logText(l){const a={...l.args};if('target' in a){a.watch=`${a.watch||''} ${a.target||''}`.trim();delete a.target}if(a.status)a.status=statusText(a.status,a.items,a.total);if(a.before)a.before=items(a.before)||'-';return t('log_'+l.code,a)}
+async function call(path,body){
+  try{const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'X-Pollbell':'1','Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw Error(r.status);st=await r.json();online=true}catch(e){online=false}
+  render()}
+function statusLine(){
+  if(!st&&!online)return[t('connecting'),''];
+  if(!online)return[t('offline'),'error'];
+  if(st.finished)return[t('finished_status'),''];
+  if(st.checking||!st.next_check)return[t('checking'),''];
+  const s=Math.max(0,Math.round(st.next_check-Date.now()/1000));
+  return[t('watching',{m:Math.floor(s/60),s:String(s%60).padStart(2,'0'),interval:st.interval,slowed:st.slowed?t('slowed'):''}),'ok']}
+function render(force){
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('lang').textContent=lang==='zh'?'English':'中文';
+  for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);
+  $('check').textContent=t('check_now');
+  const[s,c]=statusLine();if($('status').textContent!==s)$('status').textContent=s;$('status').className=c;
+  $('check').disabled=!online||!st||st.checking||st.finished;
+  if(!st)return;
+  const title=st.name?`${st.name} · pollbell`:'pollbell';$('title').textContent=title;document.title=title;
+  $('ring').classList.toggle('on',online&&st.ringing);
+  const ch=st.channels;
+  $('push').textContent=ch.ntfy?t('push_help'):t('push_off');$('topic').textContent=ch.ntfy||'';
+  $('channels').textContent=[t(ch.desktop?'desktop_on':'desktop_off'),ch.webhooks?t('webhooks_on',{n:ch.webhooks}):null].filter(Boolean).join(' · ');
+  $('warn').textContent=ch.sound?t('alarm_warning'):t('no_sound');
+  const w=JSON.stringify(st.watches);
+  if(force||w!==lastW){lastW=w;$('watches').replaceChildren(...st.watches.map(x=>{
+    const row=el('div',null,'row'),left=el('div');left.append(el('b',x.name));
+    left.append(el('div',[x.probe,t('trigger_'+x.trigger),x.siren?null:t('siren_off')].filter(Boolean).join(' · '),'dim'));
+    for(const d of x.targets){const line=el('div',null,'target');line.append(el('span',d.date||t('now')),el('span',statusText(d.status,d.items,d.total),d.status));
+      const u=safeUrl(d.url);if(u){const a=el('a',t('open_link'));a.href=u;a.target='_blank';a.rel='noopener noreferrer';line.append(a)}else line.append(el('span'));
+      left.append(line)}
+    if(x.checked)left.append(el('div',t('last_checked',{time:clock(x.checked)}),'dim'));
+    const lab=el('label'),cb=el('input');cb.type='checkbox';cb.checked=x.notify;cb.onchange=()=>call('/api/notify',{id:x.id,on:cb.checked});
+    lab.append(cb,' '+t('notify_toggle'));row.append(left,lab);return row}))}
+  const lg=JSON.stringify(st.logs);
+  if(force||lg!==lastLog){lastLog=lg;$('logs').replaceChildren(...st.logs.map(l=>{const d=el('div');d.append(el('time',l.time),el('span',logText(l),l.level));return d}))}}
+$('lang').onclick=()=>{lang=lang==='zh'?'en':'zh';localStorage.setItem('pollbell-lang',lang);render(true)};
+$('check').onclick=()=>{$('check').disabled=true;call('/api/check',{})};
+$('stop').onclick=()=>call('/api/stop',{});$('test-alarm').onclick=()=>call('/api/test-alarm',{});$('test-notify').onclick=()=>call('/api/test-notify',{});
+(async()=>{T=await (await fetch('/i18n.json')).json();render();call('/api/state');setInterval(()=>call('/api/state'),1000)})();
+</script></body></html>

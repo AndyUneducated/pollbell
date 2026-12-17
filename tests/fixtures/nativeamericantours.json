@@ -1,0 +1,28 @@
+{
+ "Time": [
+  {
+   "slot_time": "09:00:00",
+   "seats": 6,
+   "dd": 6,
+   "bookable_status": "Open"
+  },
+  {
+   "slot_time": "10:30:00",
+   "seats": 6,
+   "dd": "4",
+   "bookable_status": "Open"
+  },
+  {
+   "slot_time": "12:00:00",
+   "seats": 6,
+   "dd": 5,
+   "bookable_status": "Open"
+  },
+  {
+   "slot_time": "13:30:00",
+   "seats": 6,
+   "dd": 2,
+   "bookable_status": "Closed"
+  }
+ ]
+}
